@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>NOVA AIM - Precision Trainer | BTATA</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      user-select: none;
+    }
+
+    body {
+      background: radial-gradient(circle at 20% 30%, #0a0c12, #030407);
+      font-family: 'Segoe UI', 'Inter', 'Poppins', system-ui, -apple-system, BlinkMacSystemFont, 'Roboto', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    /* Modern glassmorphic container */
+    .app-container {
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Header / Nav */
+    .header {
+      background: rgba(12, 15, 25, 0.65);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(88, 130, 255, 0.25);
+      padding: 0.9rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      z-index: 20;
+    }
+
+    .logo {
+      font-size: 1.7rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #B3E5FF, #4C9AFF);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      letter-spacing: -0.5px;
+    }
+
+    .logo span {
+      font-size: 0.9rem;
+      background: none;
+      color: #a0b3d9;
+      font-weight: 400;
+    }
+
+    .creator-badge {
+      background: rgba(0, 0, 0, 0.5);
+      padding: 0.3rem 1rem;
+      border-radius: 40px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      border: 1px solid rgba(76, 154, 255, 0.5);
+      color: #c6e0ff;
+    }
+
+    .creator-badge strong {
+      color: #6ea8fe;
+      font-weight: 700;
+    }
+
+    /* main content area */
+    .main-layout {
+      flex: 1;
+      display: flex;
+      padding: 1rem 1.8rem 1.5rem 1.8rem;
+      gap: 1.8rem;
+      overflow: hidden;
+    }
+
+    /* game canvas area */
+    .game-arena {
+      flex: 3;
+      background: #0b0e16;
+      border-radius: 2rem;
+      box-shadow: 0 25px 45px -12px rgba(0, 0, 0, 0.6);
+      border: 1px solid rgba(76, 154, 255, 0.3);
+      overflow: hidden;
+      position: relative;
+      transition: all 0.2s;
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: none;
+      background: radial-gradient(ellipse at 30% 40%, #121725, #05070c);
+    }
+
+    /* right panel: stats, settings, modes */
+    .info-panel {
+      flex: 1.1;
+      background: rgba(16, 20, 30, 0.6);
+      backdrop-filter: blur(8px);
+      border-radius: 1.8rem;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 1.2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+      overflow-y: auto;
+      scrollbar-width: thin;
+    }
+
+    .stats-card {
+      background: rgba(0, 0, 0, 0.4);
+      border-radius: 1.3rem;
+      padding: 1rem;
+    }
+
+    .stats-title {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: #8f9bb5;
+      margin-bottom: 0.8rem;
+    }
+
+    .stat-grid {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.8rem;
+      flex-wrap: wrap;
+    }
+
+    .stat {
+      background: #0f1320;
+      border-radius: 1rem;
+      padding: 0.5rem 0.8rem;
+      text-align: center;
+      flex: 1;
+    }
+
+    .stat-value {
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: #eef5ff;
+    }
+
+    .stat-label {
+      font-size: 0.7rem;
+      color: #6c7a9e;
+    }
+
+    .mode-selector {
+      display: flex;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+
+    .mode-btn {
+      background: #10141f;
+      border: none;
+      padding: 0.6rem 1rem;
+      border-radius: 2rem;
+      font-weight: 600;
+      font-size: 0.8rem;
+      color: #bfcbee;
+      cursor: pointer;
+      transition: 0.2s;
+      flex: 1;
+      text-align: center;
+    }
+
+    .mode-btn.active {
+      background: linear-gradient(100deg, #2c5bff, #5d8eff);
+      color: white;
+      box-shadow: 0 5px 12px rgba(44, 91, 255, 0.3);
+    }
+
+    .settings-group {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .setting-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .setting-item label {
+      font-size: 0.8rem;
+      color: #bdc4e0;
+    }
+
+    input[type="range"] {
+      width: 140px;
+      background: #262e44;
+      height: 4px;
+      border-radius: 5px;
+    }
+
+    .crosshair-preview {
+      width: 30px;
+      height: 30px;
+      position: relative;
+      background: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .crosshair-dot {
+      width: 4px;
+      height: 4px;
+      background: white;
+      border-radius: 50%;
+    }
+
+    .reset-stats {
+      background: rgba(255, 70, 70, 0.2);
+      border: 1px solid rgba(255, 100, 100, 0.5);
+      color: #ffa5a5;
+      padding: 0.5rem;
+      border-radius: 2rem;
+      font-size: 0.7rem;
+      cursor: pointer;
+      text-align: center;
+      margin-top: 0.5rem;
+    }
+
+    .score-area {
+      text-align: center;
+      font-size: 2rem;
+      font-weight: 800;
+      background: rgba(0, 0, 0, 0.5);
+      border-radius: 1.5rem;
+      padding: 0.5rem;
+    }
+
+    .feedback {
+      font-size: 0.8rem;
+      text-align: center;
+      color: #88aaff;
+    }
+
+    button {
+      font-family: inherit;
+    }
+
+    @media (max-width: 850px) {
+      .main-layout {
+        flex-direction: column;
+        padding: 1rem;
+      }
+      .info-panel {
+        flex-direction: row;
+        flex-wrap: wrap;
+      }
+      .stats-card, .settings-group {
+        min-width: 180px;
+      }
+    }
+  </style>
+</head>
+<body>
+<div id="root"></div>
+
+<!-- IMPORT REACT + ReactDOM + Babel standalone for inline development (professional build) -->
+<script src="https://cdn.jsdelivr.net/npm/react@18.2.0/umd/react.development.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/react-dom@18.2.0/umd/react-dom.development.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/babel-standalone@6.26.0/babel.min.js"></script>
+
+<script type="text/babel" data-presets="react,typescript">
+  // --------------------- AIM TRAINER PROFESSIONAL ---------------------
+  // Author: BTATA  |  Full featured aim trainer with tracking/flick/reaction modes
+
+  const { useState, useEffect, useRef, useCallback } = React;
+
+  // ---------- Helper: random position inside canvas (with margin for edges)
+  const getRandomPosition = (padding = 50, canvasW, canvasH, targetSize = 48) => {
+    const minX = padding;
+    const maxX = canvasW - targetSize - padding;
+    const minY = padding;
+    const maxY = canvasH - targetSize - padding;
+    return {
+      x: Math.max(minX, Math.min(maxX, Math.random() * (maxX - minX) + minX)),
+      y: Math.max(minY, Math.min(maxY, Math.random() * (maxY - minY) + minY))
+    };
+  };
+
+  // ----- Mode Definitions
+  const MODES = {
+    TRACKING: 'tracking',
+    FLICK: 'flick',
+    REACTION: 'reaction'
+  };
+
+  // Main Aim Trainer Component
+  const AimTrainerApp = () => {
+    // ------ Game state ------
+    const [mode, setMode] = useState(MODES.TRACKING);
+    const [score, setScore] = useState(0);
+    const [totalShots, setTotalShots] = useState(0);
+    const [hits, setHits] = useState(0);
+    const [accuracy, setAccuracy] = useState(0);
+    const [highScore, setHighScore] = useState(0);
+    const [sessionScore, setSessionScore] = useState(0);
+    const [lastHitFeedback, setLastHitFeedback] = useState('');
+    
+    // ----- settings
+    const [sensitivity, setSensitivity] = useState(1.0);
+    const [crosshairStyle, setCrosshairStyle] = useState('dot'); // dot, cross, circle
+    
+    // dynamic target
+    const [targets, setTargets] = useState([]);
+    const [gameActive, setGameActive] = useState(true);
+    const [timeLimit, setTimeLimit] = useState(60); // seconds for reaction/flick? but we use infinite training with session stats
+    // For tracking mode: moving target
+    const [movingTarget, setMovingTarget] = useState(null);
+    const animationRef = useRef(null);
+    const canvasRef = useRef(null);
+    const mouseCoords = useRef({ x: 0, y: 0 });
+    const requestId = useRef(null);
+    const trackingDir = useRef({ dx: 2.2, dy: 1.8 });
+    
+    // stats persistence with localStorage
+    useEffect(() => {
+      const storedHigh = localStorage.getItem('nova_aim_highscore');
+      if (storedHigh) setHighScore(parseInt(storedHigh));
+    }, []);
+    
+    useEffect(() => {
+      if (sessionScore > highScore) {
+        setHighScore(sessionScore);
+        localStorage.setItem('nova_aim_highscore', sessionScore);
+      }
+    }, [sessionScore, highScore]);
+    
+    // update accuracy
+    useEffect(() => {
+      if (totalShots === 0) setAccuracy(0);
+      else setAccuracy((hits / totalShots) * 100);
+    }, [hits, totalShots]);
+    
+    // reset session stats (new round)
+    const resetSession = useCallback(() => {
+      setSessionScore(0);
+      setScore(0);
+      setHits(0);
+      setTotalShots(0);
+      setLastHitFeedback('');
+      if (mode === MODES.TRACKING) {
+        initTrackingTarget();
+      } else {
+        generateTargetsForMode();
+      }
+    }, [mode]);
+    
+    // generate targets for flick/reaction
+    const generateTargetsForMode = useCallback(() => {
+      if (!canvasRef.current) return;
+      const canvas = canvasRef.current;
+      const w = canvas.clientWidth;
+      const h = canvas.clientHeight;
+      if (mode === MODES.FLICK) {
+        // single static target, reappears after hit
+        const pos = getRandomPosition(60, w, h, 52);
+        setTargets([{ id: Date.now(), x: pos.x, y: pos.y, size: 52 }]);
+      } else if (mode === MODES.REACTION) {
+        // reaction: single target that disappears after delay and reappears?
+        // better: target stays until clicked, then reappears random new position with optional timeout show/hide? but classic reaction: click as fast as possible.
+        const pos = getRandomPosition(60, w, h, 52);
+        setTargets([{ id: Date.now(), x: pos.x, y: pos.y, size: 52 }]);
+      }
+    }, [mode]);
+    
+    const initTrackingTarget = useCallback(() => {
+      if (!canvasRef.current) return;
+      const w = canvasRef.current.clientWidth;
+      const h = canvasRef.current.clientHeight;
+      const startPos = { x: w/2 - 30, y: h/2 - 30 };
+      setMovingTarget({ x: startPos.x, y: startPos.y, size: 50 });
+    }, []);
+    
+    // handle mode change
+    useEffect(() => {
+      // cancel animations
+      if (animationRef.current) cancelAnimationFrame(animationRef.current);
+      resetSession();
+      if (mode === MODES.TRACKING) {
+        initTrackingTarget();
+        setTargets([]);
+      } else {
+        setMovingTarget(null);
+        generateTargetsForMode();
+      }
+    }, [mode, initTrackingTarget, generateTargetsForMode, resetSession]);
+    
+    // handle canvas size observer
+    useEffect(() => {
+      const handleResize = () => {
+        if (mode === MODES.TRACKING && movingTarget && canvasRef.current) {
+          const w = canvasRef.current.clientWidth;
+          const h = canvasRef.current.clientHeight;
+          if (movingTarget.x > w - 60) movingTarget.x = w - 70;
+          if (movingTarget.y > h - 60) movingTarget.y = h - 70;
+          setMovingTarget({ ...movingTarget });
+        } else if (mode !== MODES.TRACKING && targets.length) {
+          generateTargetsForMode();
+        }
+      };
+      window.addEventListener('resize', handleResize);
+      return () => window.removeEventListener('resize', handleResize);
+    }, [mode, movingTarget, targets, generateTargetsForMode]);
+    
+    // tracking movement loop
+    useEffect(() => {
+      if (mode !== MODES.TRACKING || !movingTarget) return;
+      let lastTimestamp = 0;
+      const moveTarget = (timestamp) => {
+        if (!canvasRef.current) return;
+        const canvas = canvasRef.current;
+        const w = canvas.clientWidth;
+        const h = canvas.clientHeight;
+        const speed = 2.8 * sensitivity; // dynamic
+        let newX = movingTarget.x + trackingDir.current.dx * (speed * 0.9);
+        let newY = movingTarget.y + trackingDir.current.dy * (speed * 0.9);
+        if (newX <= 20 || newX + movingTarget.size >= w - 20) trackingDir.current.dx *= -1;
+        if (newY <= 20 || newY + movingTarget.size >= h - 30) trackingDir.current.dy *= -1;
+        newX = Math.min(Math.max(newX, 15), w - movingTarget.size - 15);
+        newY = Math.min(Math.max(newY, 15), h - movingTarget.size - 15);
+        setMovingTarget(prev => ({ ...prev, x: newX, y: newY }));
+        animationRef.current = requestAnimationFrame(moveTarget);
+      };
+      animationRef.current = requestAnimationFrame(moveTarget);
+      return () => {
+        if (animationRef.current) cancelAnimationFrame(animationRef.current);
+      };
+    }, [mode, movingTarget, sensitivity]);
+    
+    // ----- Hit detection (click on canvas)
+    const handleCanvasClick = useCallback((e) => {
+      if (!canvasRef.current) return;
+      const rect = canvasRef.current.getBoundingClientRect();
+      const scaleX = canvasRef.current.clientWidth / rect.width;
+      const scaleY = canvasRef.current.clientHeight / rect.height;
+      let mouseX = (e.clientX - rect.left) * scaleX;
+      let mouseY = (e.clientY - rect.top) * scaleY;
+      // sensitivity effect: not for hitbox but for feel (just placebo? keep interface)
+      let hitRegistered = false;
+      
+      if (mode === MODES.TRACKING && movingTarget) {
+        const tx = movingTarget.x, ty = movingTarget.y, sz = movingTarget.size;
+        if (mouseX >= tx && mouseX <= tx+sz && mouseY >= ty && mouseY <= ty+sz) {
+          hitRegistered = true;
+          // tracking: each hit increases score, target expands briefly? add score 10
+          setSessionScore(prev => prev + 10);
+          setScore(prev => prev + 10);
+          setHits(prev => prev + 1);
+          setLastHitFeedback(`+10 TRACK!`);
+          setTimeout(() => setLastHitFeedback(''), 400);
+          // small visual flash but target continues moving
+        }
+        setTotalShots(prev => prev + 1);
+        if(!hitRegistered) setLastHitFeedback('miss');
+        else setTimeout(() => setLastHitFeedback(''), 300);
+        return;
+      }
+      
+      // flick & reaction: targets array
+      if ((mode === MODES.FLICK || mode === MODES.REACTION) && targets.length > 0) {
+        let hitIndex = -1;
+        for (let i=0; i<targets.length; i++) {
+          const t = targets[i];
+          if (mouseX >= t.x && mouseX <= t.x+t.size && mouseY >= t.y && mouseY <= t.y+t.size) {
+            hitIndex = i;
+            break;
+          }
+        }
+        if (hitIndex !== -1) {
+          // hit!
+          let points = mode === MODES.FLICK ? 15 : 25; // reaction gives more for speed emphasis
+          setSessionScore(prev => prev + points);
+          setScore(prev => prev + points);
+          setHits(prev => prev + 1);
+          setLastHitFeedback(mode === MODES.FLICK ? `FLICK +${points}` : `REACTION +${points}`);
+          setTimeout(() => setLastHitFeedback(''), 350);
+          // respawn new target at random pos
+          if (canvasRef.current) {
+            const w = canvasRef.current.clientWidth;
+            const h = canvasRef.current.clientHeight;
+            const newPos = getRandomPosition(60, w, h, 52);
+            const newTarget = { id: Date.now(), x: newPos.x, y: newPos.y, size: 52 };
+            setTargets([newTarget]);
+          } else {
+            generateTargetsForMode();
+          }
+        } else {
+          setLastHitFeedback('miss');
+          setTimeout(() => setLastHitFeedback(''), 200);
+        }
+        setTotalShots(prev => prev + 1);
+      }
+    }, [mode, movingTarget, targets, generateTargetsForMode]);
+    
+    // tracking mouse for custom crosshair
+    const handleMouseMove = useCallback((e) => {
+      if (!canvasRef.current) return;
+      const rect = canvasRef.current.getBoundingClientRect();
+      mouseCoords.current = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+    }, []);
+    
+    // drawing on canvas
+    useEffect(() => {
+      const canvas = canvasRef.current;
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      let frameId;
+      const draw = () => {
+        if (!canvas || !ctx) return;
+        const w = canvas.clientWidth;
+        const h = canvas.clientHeight;
+        canvas.width = w;
+        canvas.height = h;
+        ctx.clearRect(0, 0, w, h);
+        // draw grid
+        ctx.strokeStyle = "rgba(70, 100, 150, 0.25)";
+        ctx.lineWidth = 1;
+        for (let i = 0; i < w; i += 50) {
+          ctx.beginPath();
+          ctx.moveTo(i, 0);
+          ctx.lineTo(i, h);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(0, i);
+          ctx.lineTo(w, i);
+          ctx.stroke();
+        }
+        // draw targets according to mode
+        if (mode === MODES.TRACKING && movingTarget) {
+          ctx.shadowBlur = 8;
+          ctx.shadowColor = "#2f6eff";
+          ctx.fillStyle = "#ff4d7a";
+          ctx.beginPath();
+          ctx.ellipse(movingTarget.x + movingTarget.size/2, movingTarget.y + movingTarget.size/2, movingTarget.size/2, movingTarget.size/2, 0, 0, 2*Math.PI);
+          ctx.fill();
+          ctx.fillStyle = "white";
+          ctx.font = "bold 18px 'Segoe UI'";
+          ctx.fillText("●", movingTarget.x + movingTarget.size/2-8, movingTarget.y+movingTarget.size/2+6);
+          ctx.shadowBlur = 0;
+        } else if ((mode === MODES.FLICK || mode === MODES.REACTION) && targets.length) {
+          targets.forEach(t => {
+            ctx.shadowBlur = 6;
+            ctx.fillStyle = mode === MODES.FLICK ? "#42c5f0" : "#ffb347";
+            ctx.beginPath();
+            ctx.rect(t.x, t.y, t.size, t.size);
+            ctx.fill();
+            ctx.fillStyle = "#fff";
+            ctx.font = "bold 20px monospace";
+            ctx.fillText("⚡", t.x+15, t.y+34);
+            ctx.shadowBlur = 0;
+          });
+        }
+        
+        // draw custom crosshair
+        const cx = mouseCoords.current.x;
+        const cy = mouseCoords.current.y;
+        if (cx && cy && cx > 0 && cx < w && cy > 0 && cy < h) {
+          ctx.beginPath();
+          ctx.strokeStyle = "#ffffff";
+          ctx.lineWidth = 2;
+          if (crosshairStyle === 'dot') {
+            ctx.arc(cx, cy, 4, 0, 2*Math.PI);
+            ctx.fillStyle = "rgba(255,255,255,0.9)";
+            ctx.fill();
+          } else if (crosshairStyle === 'cross') {
+            ctx.moveTo(cx-10, cy);
+            ctx.lineTo(cx-4, cy);
+            ctx.moveTo(cx+4, cy);
+            ctx.lineTo(cx+10, cy);
+            ctx.moveTo(cx, cy-10);
+            ctx.lineTo(cx, cy-4);
+            ctx.moveTo(cx, cy+4);
+            ctx.lineTo(cx, cy+10);
+            ctx.stroke();
+          } else {
+            ctx.beginPath();
+            ctx.arc(cx, cy, 6, 0, 2*Math.PI);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.arc(cx, cy, 2, 0, 2*Math.PI);
+            ctx.fillStyle = "white";
+            ctx.fill();
+          }
+        }
+        frameId = requestAnimationFrame(draw);
+      };
+      draw();
+      return () => cancelAnimationFrame(frameId);
+    }, [mode, movingTarget, targets, crosshairStyle]);
+    
+    // reset stats (global)
+    const resetAllStats = () => {
+      setHighScore(0);
+      setSessionScore(0);
+      setScore(0);
+      setHits(0);
+      setTotalShots(0);
+      localStorage.removeItem('nova_aim_highscore');
+      setLastHitFeedback('Stats reset');
+      setTimeout(() => setLastHitFeedback(''), 1000);
+      resetSession();
+    };
+    
+    return (
+      <div className="app-container">
+        <div className="header">
+          <div className="logo">NOVA AIM <span>precision lab</span></div>
+          <div className="creator-badge">CREATOR: <strong>BTATA</strong> ⚡</div>
+        </div>
+        
+        <div className="main-layout">
+          <div className="game-arena">
+            <canvas 
+              ref={canvasRef}
+              onClick={handleCanvasClick}
+              onMouseMove={handleMouseMove}
+              style={{ width: '100%', height: '100%', cursor: 'none' }}
+            />
+          </div>
+          
+          <div className="info-panel">
+            <div className="stats-card">
+              <div className="stats-title">▶ CURRENT SESSION</div>
+              <div className="stat-grid">
+                <div className="stat"><div className="stat-value">{sessionScore}</div><div className="stat-label">SCORE</div></div>
+                <div className="stat"><div className="stat-value">{accuracy.toFixed(0)}%</div><div className="stat-label">ACCURACY</div></div>
+                <div className="stat"><div className="stat-value">{hits}/{totalShots}</div><div className="stat-label">HITS/SHOTS</div></div>
+              </div>
+              <div className="score-area" style={{fontSize:'1.3rem', marginTop:'0.6rem'}}>🏆 HIGHSCORE: {highScore}</div>
+              <div className="feedback">{lastHitFeedback}</div>
+            </div>
+            
+            <div className="stats-card">
+              <div className="stats-title">🎯 TRAINING MODES</div>
+              <div className="mode-selector">
+                <button className={`mode-btn ${mode === MODES.TRACKING ? 'active' : ''}`} onClick={() => setMode(MODES.TRACKING)}>TRACKING</button>
+                <button className={`mode-btn ${mode === MODES.FLICK ? 'active' : ''}`} onClick={() => setMode(MODES.FLICK)}>FLICK</button>
+                <button className={`mode-btn ${mode === MODES.REACTION ? 'active' : ''}`} onClick={() => setMode(MODES.REACTION)}>REACTION</button>
+              </div>
+              <div className="reset-stats" onClick={resetSession}>⟳ NEW ROUND</div>
+            </div>
+            
+            <div className="stats-card">
+              <div className="stats-title">⚙️ SETTINGS</div>
+              <div className="settings-group">
+                <div className="setting-item"><label>🎚️ Sensitivity</label><input type="range" min="0.6" max="2.2" step="0.02" value={sensitivity} onChange={e=>setSensitivity(parseFloat(e.target.value))}/><span style={{color:"white",width:"30px"}}>{sensitivity.toFixed(2)}</span></div>
+                <div className="setting-item"><label>🎯 Crosshair</label>
+                  <div style={{display:'flex',gap:'8px'}}>
+                    <button style={{background: crosshairStyle==='dot'?'#2c5bff':'#222'}} onClick={()=>setCrosshairStyle('dot')}>●</button>
+                    <button style={{background: crosshairStyle==='cross'?'#2c5bff':'#222'}} onClick={()=>setCrosshairStyle('cross')}>✛</button>
+                    <button style={{background: crosshairStyle==='circle'?'#2c5bff':'#222'}} onClick={()=>setCrosshairStyle('circle')}>○</button>
+                  </div>
+                </div>
+                <div className="reset-stats" onClick={resetAllStats}>🗑️ RESET ALL STATS</div>
+              </div>
+            </div>
+            <div style={{textAlign:'center', fontSize:'0.7rem', color:'#5a6e8f'}}>NOVA AIM • Engineered by BTATA • Precision Training</div>
+          </div>
+        </div>
+      </div>
+    );
+  };
+  
+  ReactDOM.createRoot(document.getElementById('root')).render(<AimTrainerApp />);
+</script>
+</body>
+</html>
